@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check built pages for missing assets, broken anchors, and metadata errors."""
 from pathlib import Path
+from hashlib import sha256
 from html import escape
 from html.parser import HTMLParser
 from urllib.parse import urlparse, unquote
@@ -64,6 +65,10 @@ for ref in page.refs:
         target = (DIST / unquote(parsed.path)).resolve()
         assert target.is_relative_to(DIST.resolve()), f'Asset outside dist: {ref}'
         assert target.is_file(), f'Missing local asset: {ref}'
+for asset in ('assets/site.css', 'assets/site.js', 'assets/favicon.svg'):
+    digest = sha256((DIST / asset).read_bytes()).hexdigest()[:12]
+    refs = [ref for ref in page.refs if urlparse(ref).path == asset]
+    assert refs == [f'{asset}?v={digest}'], f'Wrong browser cache key for {asset}'
 css = (DIST / 'assets/site.css').read_text()
 for font in re.findall(r'url\("(fonts/[^"]+\.woff2)"\)', css):
     assert (DIST / 'assets' / font).read_bytes()[:4] == b'wOF2', f'Invalid font: {font}'

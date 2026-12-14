@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build a dependency-free academic homepage from editable JSON files."""
 from pathlib import Path
+from hashlib import sha256
 from html import escape
 from urllib.parse import urlparse
 from datetime import datetime
@@ -15,6 +16,13 @@ NEWS = json.loads((ROOT / 'data/news.json').read_text())
 FIGURES = {p['id']: p for p in json.loads((ROOT / 'data/figure-sources.json').read_text()) if p.get('image')}
 e = lambda value: escape(str(value), quote=True)
 CATEGORIES = {'3d': '3D vision', 'generation': 'Visual generation', 'restoration': 'Image restoration', 'compression': 'Image compression', 'remote-sensing': 'Remote sensing', 'recognition': 'Recognition & representations', 'detection': 'Object detection', 'perception': 'Visual perception', 'attention': 'Visual representations'}
+
+
+def versioned_asset(name):
+    """Change the browser cache key whenever a shared asset changes."""
+    path = OUT / 'assets' / name
+    version = sha256(path.read_bytes()).hexdigest()[:12]
+    return f'assets/{name}?v={version}'
 
 
 def url(value):
@@ -183,7 +191,11 @@ if PROFILE.get('siteUrl'):
     canonical = f'<link rel="canonical" href="{url(PROFILE["siteUrl"])}"><meta property="og:url" content="{url(PROFILE["siteUrl"])}">'
 jsonld = json.dumps(schema, ensure_ascii=False).replace('<', '\\u003c')
 html = f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{e(PROFILE['name'])} | UESTC</title><meta name="description" content="{e(description)}"><meta name="theme-color" content="#ffffff"><meta property="og:title" content="{e(PROFILE['name'])} | UESTC"><meta property="og:description" content="{e(description)}"><meta property="og:type" content="website">{canonical}<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/site.css"><script src="assets/site.js" defer></script><script type="application/ld+json">{jsonld}</script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{e(PROFILE['name'])} | UESTC</title><meta name="description" content="{e(description)}"><meta name="theme-color" content="#ffffff"><meta property="og:title" content="{e(PROFILE['name'])} | UESTC"><meta property="og:description" content="{e(description)}"><meta property="og:type" content="website">{canonical}
+<link rel="icon" href="{versioned_asset('favicon.svg')}" type="image/svg+xml">
+<link rel="stylesheet" href="{versioned_asset('site.css')}">
+<script src="{versioned_asset('site.js')}" defer></script>
+<script type="application/ld+json">{jsonld}</script></head>
 <body id="top">
 <a class="skip-link" href="#main">Skip to content</a>
 <main id="main" class="container">

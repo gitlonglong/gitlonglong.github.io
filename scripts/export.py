@@ -24,6 +24,8 @@ for font in (assets / 'fonts').glob('*.woff2'):
     css = css.replace(f'url("fonts/{font.name}")', f'url("{data_uri(font)}")')
 licenses = '\n'.join(p.read_text() for p in sorted((assets / 'fonts').glob('*-LICENSE.txt')))
 html = (ROOT / 'dist/index.html').read_text()
+# The standalone preview embeds local files and has no HTTP cache.
+html = re.sub(r'"(assets/[^"?]+)\?v=[0-9a-f]{12}"', r'"\1"', html)
 html = html.replace('<link rel="stylesheet" href="assets/site.css">', f'<style>/*\n{licenses}\n*/\n{css}</style>')
 html = html.replace('<script src="assets/site.js" defer></script>', '')
 html = html.replace('</body>', '<script>' + (ROOT / 'dist/assets/site.js').read_text() + '</script></body>')
