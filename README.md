@@ -20,7 +20,7 @@ python3 -m http.server 8766 --bind 127.0.0.1 --directory dist
 
 ## 更新个人资料
 
-编辑 `data/profile.json` 和 `data/publications.json`，然后重新生成网站。构建脚本同时生成本地预览用的 `dist/index.html` 和 GitHub Pages 用的根目录 `index.html`；不要直接修改这两个生成文件，下次生成会覆盖它们。
+编辑 `data/profile.json`、`data/news.json` 或 `data/publications.json` 后重新生成网站。构建脚本同时生成本地预览用的 `dist/index.html` 和 GitHub Pages 用的根目录 `index.html`；不要直接修改这两个生成文件，下次生成会覆盖它们。
 
 | 文件或字段 | 用途 |
 | --- | --- |
@@ -36,6 +36,8 @@ python3 -m http.server 8766 --bind 127.0.0.1 --directory dist
 | 根目录 `index.html` | GitHub Pages 的入口，引用 `dist/assets/` 下的资源 |
 
 照片可放在 `dist/assets/portrait.jpg`，并把 `photo` 填为 `assets/portrait.jpg`；简历同理放在 `dist/assets/cv.pdf`，`cv` 填为 `assets/cv.pdf`。两项为空时自动隐藏。当前头像来自本人 Scholar，17 篇论文均有真实配图，来自作者官方仓库或本人提供的论文 PDF；来源与提取位置见 `data/figure-sources.json`。
+
+简介分两段。身份、单位与导师放在 `biography`，研究方向放在 `researchIntro`。标题使用 Source Serif 4，正文使用 Source Sans 3，两款字体的拉丁字符子集与授权说明保存在 `dist/assets/fonts/`。导出单文件预览时，字体会一起嵌入。
 
 布局样式在 `dist/assets/site.css`，交互在 `dist/assets/site.js`，页面结构在 `scripts/build.py`。更改姓名时也请同步更新 `dist/assets/favicon.svg`。
 
@@ -57,13 +59,17 @@ python3 -m http.server 8766 --bind 127.0.0.1 --directory dist
 
 主页先分为一作／共同一作和其他作者位次两组，各组内按正式发表年份排列。分组由 `authors` 的作者顺序和 `equalContribution` 的已核实共同一作信息决定；与第一位作者共享贡献标记才会归入共同一作，不把普通第二作者当作共同一作。
 
-例如 ICLR 2026 的论文在 Scholar 上可能记为 2025 年预印本，页面另显示初次发表年份。PFT 的 CVPR 2025 版本与 IJCV 2026 扩展版分别列出，未经核实接收的预印本仅标为 arXiv。已确认的共同一作用 `*` 标注。
+例如 ICLR 2026 的论文在 Scholar 上可能记为 2025 年预印本，主页按正式发表年份 2026 展示。PFT 的 CVPR 2025 版本与 IJCV 2026 扩展版分别列出，未经核实接收的预印本仅标为 arXiv。已确认的共同一作用 `*` 标注。
 
 新增论文时编辑 `data/publications.json`，然后运行 `python3 scripts/build.py` 和 `python3 scripts/check.py`。如重新同步 Scholar，请同时更新快照；检查脚本会防止误删已收录的 Scholar 条目。
 
 Publications 前的 **News** 来自 `data/news.json`，按本人选择展示 12 篇已接收论文，不把纯预印本写为已接收。每项包含接收月份 `date`（`YYYY-MM` 或 `null`）、关联论文 `paperIds`、显示简称 `labels`、会议／期刊 `venue` 和日期依据 `sources`、`dateBasis`。同月同会议的论文可以合为一条动态。
 
-所有 News 按年月倒序显示，不显示上标或日期脚注。ATD（2026-02-19）、FSA（2025-05-22）、PGNet（2025-05-07）、TANet（2023-04-24）的接收日期均已从本人提供的正式出版 PDF 第 1 页核实，页面只显示年月；原文和页码保留在 `evidenceDocument` 中。其余日期继续保留作者公告、出版社记录或官方会议通知日程等来源依据，不以出版日期或 arXiv 上传日期代替接收日期。LLKNet 和 MDMCR 仅保留在 Publications 中。
+News 按年月倒序排列，默认展示全部动态。点击简称会跳到对应论文。如果当前筛选隐藏了这篇论文，页面会自动切回 All topics。如需自定义动态文案，可填写 `text` 字段。`{venue}` 和 `{论文 ID}` 分别替换为会议或期刊名称和论文链接。每个 ID 的简称取自对应动态的 `labels`。
+
+每篇论文的 `summary` 字段保存一到三句英文介绍，简述研究方法和用途，显示在论文链接下方。论文标题和 Paper 指向原文。点击配图可放大查看，按 Esc 或点击右上角关闭。BibTeX 可逐篇展开和复制，也可在 Publications 标题旁点击 BibTeX 下载完整引用。
+
+News 不显示上标或日期脚注。ATD（2026-02-19）、FSA（2025-05-22）、PGNet（2025-05-07）、TANet（2023-04-24）的接收日期均已从本人提供的正式出版 PDF 第 1 页核实，页面只显示年月；原文和页码保留在 `evidenceDocument` 中。其余日期继续保留作者公告、出版社记录或官方会议通知日程等来源依据，不以出版日期或 arXiv 上传日期代替接收日期。LLKNet 和 MDMCR 仅保留在 Publications 中。
 
 ## BibTeX 与来源
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check built pages for missing assets, broken anchors, and metadata errors."""
 from pathlib import Path
+from html import escape
 from html.parser import HTMLParser
 from urllib.parse import urlparse, unquote
 import json
@@ -63,6 +64,9 @@ for ref in page.refs:
         target = (DIST / unquote(parsed.path)).resolve()
         assert target.is_relative_to(DIST.resolve()), f'Asset outside dist: {ref}'
         assert target.is_file(), f'Missing local asset: {ref}'
+css = (DIST / 'assets/site.css').read_text()
+for font in re.findall(r'url\("(fonts/[^"]+\.woff2)"\)', css):
+    assert (DIST / 'assets' / font).read_bytes()[:4] == b'wOF2', f'Invalid font: {font}'
 for svg in (DIST / 'assets').glob('*.svg'):
     ET.parse(svg)
 assert '<meta name="description"' in html
@@ -85,12 +89,15 @@ assert (DIST / 'publications.bib').read_text() == expected_bib
 assert (ROOT / 'publications.bib').read_text() == expected_bib
 keys = []
 for paper in papers:
+    summary = escape(paper['summary'])
+    assert summary.strip() and f'<p class="paper-summary">{summary}</p>' in html, f'Missing summary for {paper["id"]}'
     match = re.match(r'@\w+\{\s*([^,]+),', paper['bibtex'])
     assert match, f'Missing BibTeX entry for {paper["id"]}'
     keys.append(match[1])
     assert paper.get('citationSources'), f'Missing citation source for {paper["id"]}'
 assert len(keys) == len(set(keys)), 'Duplicate citation keys'
 news = json.loads((ROOT / 'data/news.json').read_text())
+assert html.count('class="news-item"') == len(news), 'Expected a row for every news item'
 covered = [pid for item in news for pid in item['paperIds']]
 accepted = {p['id'] for p in papers if p['venue'] != 'arXiv'}
 assert set(covered).issubset(accepted), 'News must only reference accepted papers'

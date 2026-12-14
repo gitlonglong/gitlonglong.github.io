@@ -5,6 +5,7 @@
       "pftv2"
     ],
     "venue": "IJCV",
+    "text": "{pftv2}, the journal version of {pft}, was accepted by {venue}.",
     "sources": [
       "https://link.springer.com/article/10.1007/s11263-026-03053-1"
     ],
@@ -38,6 +39,7 @@
       "rdvq"
     ],
     "venue": "CVPR 2026",
+    "text": "{venue} accepted two of our papers, {idesplat} and {rdvq} (oral).",
     "labels": {
       "idesplat": "IDESplat",
       "rdvq": "RDVQ"
